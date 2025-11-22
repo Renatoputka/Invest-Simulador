@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil Investidor & Futuro + IA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Marked.js para renderizar Markdown da IA -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .slide-enter { animation: slideIn 0.4s ease-out forwards; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .step-indicator.active { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .option-card { transition: all 0.2s; cursor: pointer; border: 2px solid #e2e8f0; }
+        .option-card:hover { border-color: #93c5fd; background-color: #eff6ff; }
+        .option-card.selected { border-color: #2563eb; background-color: #dbeafe; ring: 2px; }
+        
+        /* Estilo para o conteúdo Markdown da IA */
+        .markdown-body h3 { font-size: 1.1em; font-weight: bold; margin-top: 1em; margin-bottom: 0.5em; color: #1e293b; }
+        .markdown-body p { margin-bottom: 0.8em; line-height: 1.6; color: #334155; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        .markdown-body strong { color: #0f172a; font-weight: 700; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Navbar Simples -->
+    <nav class="bg-white border-b border-slate-200 py-4 sticky top-0 z-50">
+        <div class="container mx-auto px-4 flex items-center gap-2">
+            <div class="bg-blue-600 text-white p-2 rounded-lg">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h1 class="font-bold text-xl tracking-tight">Investidor<span class="text-blue-600">Futuro</span> <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded ml-2">Powered by Gemini ✨</span></h1>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 max-w-2xl">
+
+        <!-- Progress Bar -->
+        <div id="progressBarContainer" class="mb-8">
+            <div class="flex justify-between mb-2">
+                <span class="text-xs font-semibold text-blue-600 uppercase">Progresso</span>
+                <span class="text-xs font-semibold text-blue-600" id="stepText">Passo 1 de 3</span>
+            </div>
+            <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-blue-100">
+                <div id="progressBar" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-600 transition-all duration-500" style="width: 33%"></div>
+            </div>
+        </div>
+
+        <!-- FORMULÁRIO / WIZARD -->
+        <div id="quizContainer" class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8 min-h-[400px] relative">
+            
+            <!-- ETAPA 1: FINANCEIRO -->
+            <div id="step1" class="step-content slide-enter">
+                <h2 class="text-2xl font-bold mb-2">Vamos mapear seu momento atual</h2>
+                <p class="text-slate-500 mb-6">Para projetar seu futuro, precisamos saber seu ponto de partida.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Renda Mensal Líquida (R$)</label>
+                        <input type="number" id="inputRenda" class="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-lg" placeholder="Ex: 5000">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Gasto Mensal Total (R$)</label>
+                        <input type="number" id="inputGastos" class="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-lg" placeholder="Ex: 3500">
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="nextStep(2)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition flex items-center gap-2">
+                        Próximo <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ETAPA 2: OBJETIVO & RISCO -->
+            <div id="step2" class="step-content hidden">
+                <h2 class="text-2xl font-bold mb-2">Qual seu apetite ao risco?</h2>
+                <p class="text-slate-500 mb-6">Imagine que seus investimentos caíram 10% semana passada. O que você faz?</p>
+                
+                <div class="space-y-3">
+                    <!-- Opção 1 -->
+                    <div class="option-card p-4 rounded-lg flex items-center gap-4" onclick="selectRisk(1, this)">
+                        <div class="bg-green-100 text-green-600 p-3 rounded-full h-12 w-12 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Vendo tudo e resgato</h3>
+                            <p class="text-sm text-slate-500">Prefiro segurança total, mesmo rendendo pouco.</p>
+                        </div>
+                    </div>
+
+                    <!-- Opção 2 -->
+                    <div class="option-card p-4 rounded-lg flex items-center gap-4" onclick="selectRisk(2, this)">
+                        <div class="bg-yellow-100 text-yellow-600 p-3 rounded-full h-12 w-12 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Aguardo recuperar</h3>
+                            <p class="text-sm text-slate-500">Entendo oscilações, busco equilíbrio.</p>
+                        </div>
+                    </div>
+
+                    <!-- Opção 3 -->
+                    <div class="option-card p-4 rounded-lg flex items-center gap-4" onclick="selectRisk(3, this)">
+                        <div class="bg-red-100 text-red-600 p-3 rounded-full h-12 w-12 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-rocket"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Compro mais (Promoção)</h3>
+                            <p class="text-sm text-slate-500">Foco no longo prazo e alta rentabilidade.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="selectedRiskValue">
+
+                <div class="mt-8 flex justify-between">
+                    <button onclick="prevStep(1)" class="text-slate-500 hover:text-slate-800 font-semibold px-4">Voltar</button>
+                    <button onclick="nextStep(3)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition flex items-center gap-2">
+                        Ver Resultado <i class="fa-solid fa-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOADING -->
+            <div id="loadingStep" class="hidden flex flex-col items-center justify-center h-full min-h-[300px]">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                <p class="text-slate-600 font-semibold">Calculando inflação histórica...</p>
+                <p class="text-slate-400 text-sm">Analisando melhores ativos...</p>
+            </div>
+
+        </div>
+
+        <!-- RESULTADOS -->
+        <div id="resultsContainer" class="hidden space-y-6">
+            
+            <!-- Card Custo de Vida (Inflação) -->
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <i class="fa-solid fa-hourglass-half text-9xl"></i>
+                </div>
+                
+                <h3 class="text-lg font-medium text-slate-300 mb-1">O Impacto do Tempo</h3>
+                <h2 class="text-2xl font-bold mb-6">Seu custo de vida em 2035</h2>
+                
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div>
+                        <p class="text-sm text-slate-400">Gasto Mensal Hoje</p>
+                        <p class="text-3xl font-bold" id="resGastoHoje">R$ 0,00</p>
+                    </div>
+                    
+                    <div class="hidden md:block text-2xl text-slate-500"><i class="fa-solid fa-arrow-right-long"></i></div>
+                    
+                    <div>
+                        <p class="text-sm text-orange-300 font-bold mb-1"><i class="fa-solid fa-arrow-trend-up mr-1"></i> Inflação (+63%)</p>
+                        <p class="text-4xl font-bold text-white" id="resGastoFuturo">R$ 0,00</p>
+                        <p class="text-xs text-slate-400 mt-1">*Projeção baseada em inflação média de 5% a.a.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Perfil & Recomendações -->
+            <div class="bg-white rounded-2xl p-8 shadow-lg border border-slate-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <div id="iconPerfil" class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xl"></div>
+                    <div>
+                        <p class="text-sm text-slate-500 uppercase font-bold tracking-wider">Seu Perfil</p>
+                        <h2 class="text-2xl font-bold text-slate-800" id="nomePerfil">---</h2>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <p class="text-slate-600 leading-relaxed" id="descPerfil">---</p>
+                </div>
+
+                <!-- Tabela de Alocação Sugerida -->
+                <h3 class="font-bold text-lg mb-4 text-slate-800">Onde você deve pesquisar para investir:</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="cardsInvestimentos">
+                    <!-- Cards gerados via JS -->
+                </div>
+
+                <!-- Aviso de Surplus -->
+                <div id="alertSurplus" class="mt-6 bg-red-50 border-l-4 border-red-500 p-4 hidden">
+                    <p class="font-bold text-red-700">Atenção Financeira</p>
+                    <p class="text-red-600 text-sm">Detectamos que seus gastos superam sua renda. Antes de investir, foque em <strong>organizar o orçamento</strong> e eliminar dívidas.</p>
+                </div>
+                 
+                 <div id="alertInvest" class="mt-6 bg-green-50 border-l-4 border-green-500 p-4 hidden">
+                    <p class="font-bold text-green-700">Capacidade de Aporte</p>
+                    <p class="text-green-800 text-sm">Parabéns! Você tem um potencial de investimento mensal de <span id="valSurplus" class="font-bold"></span>.</p>
+                </div>
+
+            </div>
+
+            <!-- Card IA: Consultor Personalizado -->
+            <div class="bg-gradient-to-br from-purple-50 to-white rounded-2xl p-8 shadow-lg border border-purple-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="bg-purple-600 text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-purple-900">Consultoria Personalizada IA</h3>
+                </div>
+                
+                <p class="text-slate-600 mb-6">A Inteligência Artificial vai analisar seus números exatos e montar uma estratégia de alocação detalhada para você.</p>
+
+                <!-- Botão para Gerar -->
+                <button id="btnGenerateAI" onclick="generateAIStrategy()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 group">
+                    <span>Gerar Estratégia Personalizada</span>
+                    <i class="fa-solid fa-bolt group-hover:animate-pulse"></i>
+                </button>
+
+                <!-- Loading AI -->
+                <div id="loadingAI" class="hidden mt-6 text-center">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2"></div>
+                    <p class="text-purple-600 text-sm font-semibold">O Consultor IA está analisando seus dados...</p>
+                </div>
+
+                <!-- Resultado IA -->
+                <div id="resultAI" class="hidden mt-6 bg-white rounded-xl p-6 border border-purple-100 shadow-sm markdown-body">
+                    <!-- Conteúdo injetado via JS -->
+                </div>
+            </div>
+
+            <!-- Card IA: Chat Guru -->
+            <div class="bg-white rounded-2xl p-8 shadow-lg border border-slate-100">
+                <h3 class="font-bold text-lg mb-4 text-slate-800 flex items-center gap-2">
+                    <i class="fa-regular fa-comments text-blue-500"></i> Tire dúvidas com o Guru
+                </h3>
+                <div class="flex gap-2">
+                    <input type="text" id="chatInput" placeholder="Ex: O que é Tesouro Direto? Vale a pena cripto?" class="flex-1 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    <button onclick="askGuru()" id="btnChat" class="bg-blue-600 hover:bg-blue-700 text-white px-6 rounded-lg font-bold transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <!-- Resposta Chat -->
+                 <div id="loadingChat" class="hidden mt-4 text-sm text-slate-500">
+                    <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Digitando...
+                </div>
+                <div id="chatResponse" class="hidden mt-4 p-4 bg-slate-50 rounded-lg text-slate-700 border border-slate-200 markdown-body">
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-lg transition mt-4">
+                Refazer Teste
+            </button>
+
+        </div>
+
+    </main>
+
+    <script>
+        // CONFIGURAÇÃO GEMINI
+        const apiKey = ""; // A API Key será injetada automaticamente no ambiente
+
+        // ESTADO DA APLICAÇÃO
+        let currentStep = 1;
+        let riskProfile = 0; // 1 = Conservador, 2 = Moderado, 3 = Arrojado
+        let userRenda = 0;
+        let userGastos = 0;
+        let userSurplus = 0;
+
+        function nextStep(step) {
+            // Validação Passo 1
+            if (step === 2) {
+                userRenda = parseFloat(document.getElementById('inputRenda').value);
+                userGastos = parseFloat(document.getElementById('inputGastos').value);
+                if (!userRenda || !userGastos) {
+                    alert("Por favor, preencha os valores de renda e gastos.");
+                    return;
+                }
+            }
+            
+            // Validação Passo 2 (Indo para resultado)
+            if (step === 3) {
+                const risk = document.getElementById('selectedRiskValue').value;
+                if (!risk) {
+                    alert("Por favor, selecione como você reage a riscos.");
+                    return;
+                }
+                showLoadingAndCalculate();
+                return;
+            }
+
+            // Troca Visual
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            document.getElementById(`step${step}`).classList.add('slide-enter');
+            
+            // Atualiza Barra
+            currentStep = step;
+            updateProgressBar();
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            currentStep = step;
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const bar = document.getElementById('progressBar');
+            const text = document.getElementById('stepText');
+            
+            if(currentStep === 1) { bar.style.width = "33%"; text.innerText = "Passo 1 de 3"; }
+            if(currentStep === 2) { bar.style.width = "66%"; text.innerText = "Passo 2 de 3"; }
+            if(currentStep === 3) { bar.style.width = "100%"; text.innerText = "Finalizado"; }
+        }
+
+        function selectRisk(value, element) {
+            document.querySelectorAll('.option-card').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('selectedRiskValue').value = value;
+            riskProfile = value;
+        }
+
+        function showLoadingAndCalculate() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('progressBarContainer').classList.add('hidden');
+            
+            userSurplus = userRenda - userGastos;
+
+            document.body.style.cursor = 'wait';
+            
+            setTimeout(() => {
+                document.body.style.cursor = 'default';
+                calcularResultados(userRenda, userGastos, riskProfile, userSurplus);
+                document.getElementById('resultsContainer').classList.remove('hidden');
+                document.getElementById('resultsContainer').classList.add('slide-enter');
+            }, 800);
+        }
+
+        function calcularResultados(renda, gastos, risk, surplus) {
+            // 1. CÁLCULO INFLAÇÃO
+            const taxaInflacao = 0.05;
+            const anos = 10;
+            const gastoFuturo = gastos * Math.pow((1 + taxaInflacao), anos);
+
+            document.getElementById('resGastoHoje').innerText = gastos.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            document.getElementById('resGastoFuturo').innerText = gastoFuturo.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+
+            // 2. DEFINIÇÃO DE PERFIL
+            let perfilTitulo = "";
+            let perfilDesc = "";
+            let perfilIcon = "";
+            let sugestoes = [];
+
+            if (risk === 1) { // Conservador
+                perfilTitulo = "Conservador";
+                perfilDesc = "Você prioriza a segurança do seu patrimônio acima de tudo. Seu objetivo principal é não perder dinheiro para a inflação, mantendo alta liquidez.";
+                perfilIcon = '<i class="fa-solid fa-shield-cat"></i>';
+                sugestoes = [
+                    { t: "Tesouro Selic", d: "Segurança total. Ideal para reserva.", c: "bg-blue-50 text-blue-700", i: "fa-landmark" },
+                    { t: "CDBs Liquidez", d: "Rende mais que poupança com segurança.", c: "bg-green-50 text-green-700", i: "fa-building-columns" },
+                    { t: "LCI/LCA", d: "Isento de IR. Setor imobiliário/agro.", c: "bg-indigo-50 text-indigo-700", i: "fa-tractor" }
+                ];
+            } else if (risk === 2) { // Moderado
+                perfilTitulo = "Moderado / Balanceado";
+                perfilDesc = "Você aceita pequenos riscos em troca de uma rentabilidade maior que a Poupança, mas não quer ver seu dinheiro oscilar bruscamente.";
+                perfilIcon = '<i class="fa-solid fa-scale-balanced"></i>';
+                sugestoes = [
+                    { t: "FIIs (Imóveis)", d: "Renda mensal de aluguéis.", c: "bg-orange-50 text-orange-700", i: "fa-building" },
+                    { t: "Tesouro IPCA+", d: "Ganho acima da inflação garantido.", c: "bg-purple-50 text-purple-700", i: "fa-chart-pie" },
+                    { t: "ETFs", d: "Cestas diversificadas de ativos.", c: "bg-blue-50 text-blue-700", i: "fa-layer-group" }
+                ];
+            } else { // Arrojado
+                perfilTitulo = "Arrojado";
+                perfilDesc = "Você foca no longo prazo e entende que a volatilidade é o preço da alta rentabilidade.";
+                perfilIcon = '<i class="fa-solid fa-rocket"></i>';
+                sugestoes = [
+                    { t: "Ações", d: "Sócio de grandes empresas.", c: "bg-red-50 text-red-700", i: "fa-arrow-trend-up" },
+                    { t: "Stocks (EUA)", d: "Investimento internacional em Dólar.", c: "bg-blue-50 text-blue-700", i: "fa-earth-americas" },
+                    { t: "Cripto", d: "Alta tecnologia e risco.", c: "bg-yellow-50 text-yellow-700", i: "fa-bitcoin" }
+                ];
+            }
+
+            document.getElementById('nomePerfil').innerText = perfilTitulo;
+            document.getElementById('descPerfil').innerText = perfilDesc;
+            document.getElementById('iconPerfil').innerHTML = perfilIcon;
+
+            const containerCards = document.getElementById('cardsInvestimentos');
+            containerCards.innerHTML = "";
+            
+            sugestoes.forEach(sug => {
+                containerCards.innerHTML += `
+                    <div class="${sug.c} p-5 rounded-xl border border-transparent hover:shadow-md transition">
+                        <div class="text-2xl mb-3 opacity-80"><i class="fa-solid ${sug.i}"></i></div>
+                        <h4 class="font-bold text-lg mb-1 leading-tight">${sug.t}</h4>
+                        <p class="text-xs opacity-90 leading-relaxed">${sug.d}</p>
+                    </div>
+                `;
+            });
+
+            if (surplus < 0) {
+                document.getElementById('alertSurplus').classList.remove('hidden');
+                document.getElementById('alertInvest').classList.add('hidden');
+                document.getElementById('btnGenerateAI').innerHTML = '<span>Gerar Plano de Dívidas com IA</span> <i class="fa-solid fa-bolt"></i>';
+            } else {
+                document.getElementById('alertSurplus').classList.add('hidden');
+                document.getElementById('alertInvest').classList.remove('hidden');
+                document.getElementById('valSurplus').innerText = surplus.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            }
+        }
+
+        // --- FUNÇÕES DE INTEGRAÇÃO COM GEMINI AI ---
+
+        async function generateAIStrategy() {
+            const btn = document.getElementById('btnGenerateAI');
+            const loading = document.getElementById('loadingAI');
+            const resultDiv = document.getElementById('resultAI');
+
+            btn.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            const perfilTexto = riskProfile === 1 ? "Conservador" : riskProfile === 2 ? "Moderado" : "Arrojado";
+            const objetivo = userSurplus < 0 ? "Sair das Dívidas" : "Investir para o Futuro";
+
+            const prompt = `
+            Você é um consultor financeiro especialista no mercado brasileiro.
+            Crie uma estratégia prática e resumida para este perfil:
+            - Renda Líquida: R$ ${userRenda}
+            - Gastos Mensais: R$ ${userGastos}
+            - Sobra Mensal: R$ ${userSurplus}
+            - Perfil de Risco: ${perfilTexto}
+            - Objetivo Atual: ${objetivo}
+
+            Se sobrar dinheiro, sugira uma alocação de ativos em porcentagem (ex: X% em Tesouro, Y% em FIIs) e explique o porquê.
+            Se faltar dinheiro (sobra negativa), dê 3 dicas práticas e agressivas para cortar custos imediatamente.
+            Use formatação Markdown (negrito, listas). Seja direto e encorajador.
+            `;
+
+            try {
+                const text = await callGemini(prompt);
+                loading.classList.add('hidden');
+                resultDiv.innerHTML = marked.parse(text); // Renderiza Markdown
+                resultDiv.classList.remove('hidden');
+            } catch (error) {
+                loading.classList.add('hidden');
+                btn.classList.remove('hidden');
+                alert("Erro ao conectar com o Consultor IA. Tente novamente.");
+                console.error(error);
+            }
+        }
+
+        async function askGuru() {
+            const input = document.getElementById('chatInput');
+            const question = input.value;
+            if(!question) return;
+
+            const btn = document.getElementById('btnChat');
+            const loading = document.getElementById('loadingChat');
+            const responseDiv = document.getElementById('chatResponse');
+
+            btn.disabled = true;
+            loading.classList.remove('hidden');
+            responseDiv.classList.add('hidden');
+
+            const prompt = `
+            O usuário tem uma dúvida sobre finanças: "${question}".
+            Responda de forma didática, curta e simples (máximo 3 parágrafos).
+            Use exemplos do mercado brasileiro se aplicável.
+            Formate em Markdown.
+            `;
+
+            try {
+                const text = await callGemini(prompt);
+                loading.classList.add('hidden');
+                responseDiv.innerHTML = marked.parse(text);
+                responseDiv.classList.remove('hidden');
+                btn.disabled = false;
+                input.value = ''; // Limpa input
+            } catch (error) {
+                loading.classList.add('hidden');
+                btn.disabled = false;
+                alert("O Guru está ocupado. Tente novamente.");
+            }
+        }
+
+        async function callGemini(promptText) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: promptText }]
+                }]
+            };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('Falha na API Gemini');
+
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // Habilitar Enter no Chat
+        document.getElementById('chatInput').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("btnChat").click();
+            }
+        });
+
+    </script>
+</body>
+</html>
